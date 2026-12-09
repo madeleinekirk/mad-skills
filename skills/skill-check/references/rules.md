@@ -186,6 +186,12 @@ should_not_trigger:
 - **judged:** if `claude` is missing, or the first headless call fails, nothing is run. The
   script prints the description and the prompts; you judge each one and label it
   **judged**.
+- **flaky prompts:** an entry in either list may be a mapping `{prompt: "...", flaky: true}`
+  (only the keys `prompt` and `flaky` are allowed; `flaky` must be a boolean). Flaky prompts
+  run 3 times by default and the result is a majority vote (the skill must be invoked in more
+  than half of the runs). Other prompts run once. An explicit `--runs N` applies to every
+  prompt. The report marks them `(flaky)` and the Triggered column shows the count, e.g. 2/3.
+  Use it for a prompt whose repeat runs disagree, not to hide a consistent miss.
 - A should-trigger prompt that does not trigger, or a should-not prompt that does, is a
   **miss**. Misses lead to a proposed new description, shown as a diff and never applied
   without the user's approval.

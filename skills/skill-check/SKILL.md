@@ -32,7 +32,9 @@ find. Both need Python 3.11+ and PyYAML, and both support `--help`.
    first. Every lint run appends a line to `runs.log` next to this file (git-ignored).
 
 Test files for each skill live in `tests/triggers.yaml` (keys `should_trigger` and
-`should_not_trigger`). See the example in `tests/triggers.yaml` of this skill.
+`should_not_trigger`). See the example in `tests/triggers.yaml` of this skill. An entry can
+be a string, or `{prompt: "...", flaky: true}` for a prompt that triggers only some of the
+time: it runs 3 times and is judged by majority vote, while other prompts run once.
 
 ## Gotchas
 
@@ -46,6 +48,7 @@ Test files for each skill live in `tests/triggers.yaml` (keys `should_trigger` a
   checking a skill you do not trust.
 - A description "when" check is a heuristic, so it only warns. Do not "fix" a description
   just to satisfy the cue words if it already says when to use the skill.
-- Headless trigger tests cost API money and are not deterministic. Use `--runs` to repeat a
-  prompt, and `--max-budget-usd` to cap each call. A single miss is weak evidence.
+- Headless trigger tests cost API money and are not deterministic. Mark a known-wobbly
+  prompt `flaky: true` (3 runs by default), or use `--runs N` to repeat every prompt, and
+  `--max-budget-usd` to cap each call. A single miss is weak evidence.
 - Never edit a skill's `description` to fix a trigger miss without the user's go-ahead.
