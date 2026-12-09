@@ -1,0 +1,10 @@
+should_trigger:
+  - "audit my website before I publish it"
+  - "check https://example.com for broken links"
+  - "can you review this page for accessibility and SEO problems before it goes live?"
+  - "find broken links and images in the static site in ./public"
+  - "run an accessibility and SEO check on my portfolio site"
+should_not_trigger:
+  - "check this repo before I commit"  # repo-preflight
+  - "design me a landing page for my bakery"
+  - "lint the SKILL.md files in this repo and check that the frontmatter and descriptions are valid"
