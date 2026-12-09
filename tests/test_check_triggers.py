@@ -133,11 +133,40 @@ def test_load_triggers(tmp_path):
         "should_trigger: [a]\nshould_nt_trigger: [b]\n",
         "should_trigger: []\nshould_not_trigger: []\n",
         "should_trigger: [unclosed\n",
+        "should_trigger: [{flaky: true}]\n",  # mapping without a prompt
+        "should_trigger: [{prompt: a, flaky: 'yes'}]\n",  # flaky must be a boolean
+        "should_trigger: [{prompt: a, runs: 5}]\n",  # unknown key
+        "should_trigger: [{prompt: ''}]\n",
     ],
 )
 def test_load_triggers_rejects_bad_files(tmp_path, text):
     with pytest.raises(triggers.TriggerFileError):
         triggers.load_triggers(write(tmp_path / "t.yaml", text))
+
+
+def test_load_triggers_reads_flaky_entries(tmp_path):
+    text = (
+        "should_trigger:\n  - plain\n  - {prompt: wobbly, flaky: true}\n"
+        "should_not_trigger:\n  - prompt: other\n  - {prompt: steady, flaky: false}\n"
+    )
+    loaded = triggers.load_triggers(write(tmp_path / "t.yaml", text))
+    assert loaded.cases() == [
+        ("plain", True),
+        ("wobbly", True),
+        ("other", False),
+        ("steady", False),
+    ]
+    assert loaded.flaky == {"wobbly"}
+    assert (
+        triggers.load_triggers(write(tmp_path / "u.yaml", "should_trigger: [a]\n")).flaky == set()
+    )
+
+
+def test_repo_preflight_marks_only_prompt_5_flaky():
+    loaded = triggers.load_triggers(REPO_ROOT / "skills/repo-preflight/tests/triggers.yaml")
+    assert (len(loaded.should_trigger), len(loaded.should_not_trigger)) == (5, 3)
+    assert loaded.flaky == {loaded.should_trigger[4]}
+    assert "API keys" in loaded.should_trigger[4]
 
 
 def test_skill_check_own_trigger_file_has_the_required_shape():
@@ -252,6 +281,81 @@ def test_runs_flag_repeats_each_prompt(tmp_path):
     assert proc.returncode == 0
     assert "| 3/3 |" in proc.stdout
     assert len(log.read_text().splitlines()) == 3
+
+
+FLAKY_CLAUDE = """#!{python}
+import json, sys
+prompt = sys.stdin.read()
+counter = {counter!r}
+try:
+    n = int(open(counter).read())
+except OSError:
+    n = 0
+open(counter, "w").write(str(n + 1))
+with open({argv_log!r}, "a") as log:
+    log.write(json.dumps({{"prompt": prompt}}) + "\\n")
+hit = {pattern!r}[n % len({pattern!r})] == "T"
+sys.stdout.write(open({positive!r} if hit else {negative!r}).read())
+sys.exit(1)
+"""
+
+
+def flaky_setup(tmp_path: Path, pattern: str) -> tuple[Path, Path, Path]:
+    """A fake claude whose Nth call triggers the skill if pattern[N] is T (it cycles)."""
+    log = tmp_path / "calls.jsonl"
+    fake = tmp_path / "flaky-claude"
+    fake.write_text(
+        FLAKY_CLAUDE.format(
+            python=sys.executable,
+            counter=str(tmp_path / "counter"),
+            argv_log=str(log),
+            pattern=pattern,
+            positive=str(FIXTURES / "skill_invoked.stream.jsonl"),
+            negative=str(FIXTURES / "no_skill.stream.jsonl"),
+        )
+    )
+    fake.chmod(0o755)
+    root = make_repo(tmp_path, [{"prompt": "wobbly one", "flaky": True}, "steady one"], [])
+    return fake, log, root
+
+
+def prompts_run(log: Path) -> list[str]:
+    return [json.loads(line)["prompt"] for line in log.read_text().splitlines()]
+
+
+def test_flaky_prompt_defaults_to_3_runs_and_a_majority_passes(tmp_path):
+    fake, log, root = flaky_setup(tmp_path, "TFTT")  # wobbly: T F T = 2/3, steady: T
+    proc = cli(root, "--claude-bin", str(fake))
+    assert proc.returncode == 0, proc.stdout
+    assert prompts_run(log) == ["wobbly one"] * 3 + ["steady one"]  # other prompts stay at 1 run
+    assert "wobbly one _(flaky)_ | yes | 2/3 | ok" in proc.stdout
+    assert "steady one | yes | 1/1 | ok" in proc.stdout
+    assert "majority vote over 3 runs" in proc.stdout
+
+
+def test_flaky_prompt_that_triggers_in_a_minority_of_runs_is_a_miss(tmp_path):
+    fake, _, root = flaky_setup(tmp_path, "FFTT")  # wobbly: F F T = 1/3
+    proc = cli(root, "--claude-bin", str(fake))
+    assert proc.returncode == 1
+    assert "wobbly one _(flaky)_ | yes | 1/3 | miss" in proc.stdout
+
+
+def test_explicit_runs_overrides_the_flaky_default_for_every_prompt(tmp_path):
+    fake, log, root = flaky_setup(tmp_path, "TTTT")
+    assert cli(root, "--claude-bin", str(fake), "--runs", "1").returncode == 0
+    assert prompts_run(log) == ["wobbly one", "steady one"]
+
+
+def test_json_marks_flaky_prompts(tmp_path):
+    fake, _, root = flaky_setup(tmp_path, "TTTT")
+    data = json.loads(cli(root, "--claude-bin", str(fake), "--json").stdout)
+    flags = {p["prompt"]: (p["flaky"], p["runs"]) for p in data["skills"][0]["prompts"]}
+    assert flags == {"wobbly one": (True, 3), "steady one": (False, 1)}
+
+
+def test_runs_below_1_is_a_usage_error(tmp_path):
+    root = make_repo(tmp_path, ["a"], [])
+    assert cli(root, "--runs", "0").returncode == 2
 
 
 def test_failing_claude_in_auto_mode_falls_back_to_judged(tmp_path):

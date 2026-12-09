@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Test whether sample prompts would invoke a skill, using each skill's tests/triggers.yaml.
 
-triggers.yaml has two lists of prompts: should_trigger and should_not_trigger.
+triggers.yaml has two lists of prompts: should_trigger and should_not_trigger. An entry is a
+string, or a mapping {prompt: "...", flaky: true} for a prompt that triggers only some of the
+time. A flaky prompt is run 3 times by default and judged by majority vote; other prompts run
+once. An explicit --runs N applies to every prompt.
 
 Two methods, always labelled in the report:
 
@@ -38,6 +41,7 @@ PLUGIN_NAME = "skilltrial"  # skills in the wrapper plugin show up as "skilltria
 OK_RESULT_SUBTYPES = {"success", "error_max_turns", "error_max_budget_usd"}
 DEFAULT_TIMEOUT = 120
 DEFAULT_BUDGET = 0.50
+FLAKY_RUNS = 3  # default runs for a prompt marked `flaky: true` (majority vote)
 
 
 class TriggerFileError(Exception):
@@ -53,11 +57,25 @@ class TriggerFileError(Exception):
 class Triggers:
     should_trigger: list[str]
     should_not_trigger: list[str]
+    flaky: set[str] = field(default_factory=set)  # prompts marked `flaky: true`
 
     def cases(self) -> list[tuple[str, bool]]:
         return [(p, True) for p in self.should_trigger] + [
             (p, False) for p in self.should_not_trigger
         ]
+
+
+def _parse_item(path: Path, key: str, item: object) -> tuple[str, bool]:
+    """A prompt entry: a non-empty string, or {prompt: str, flaky: bool}."""
+    if isinstance(item, str) and item.strip():
+        return item, False
+    if isinstance(item, dict) and set(item) <= {"prompt", "flaky"}:
+        prompt, flaky = item.get("prompt"), item.get("flaky", False)
+        if isinstance(prompt, str) and prompt.strip() and isinstance(flaky, bool):
+            return prompt, flaky
+    raise TriggerFileError(
+        f"{path}: '{key}' must be a list of non-empty strings or {{prompt, flaky}} mappings"
+    )
 
 
 def load_triggers(path: Path) -> Triggers:
@@ -71,14 +89,20 @@ def load_triggers(path: Path) -> Triggers:
     if unknown:
         raise TriggerFileError(f"{path}: unknown keys {sorted(unknown)}")
     lists: dict[str, list[str]] = {}
+    flaky: set[str] = set()
     for key in ("should_trigger", "should_not_trigger"):
         value = data.get(key) or []
-        if not isinstance(value, list) or not all(isinstance(v, str) and v.strip() for v in value):
-            raise TriggerFileError(f"{path}: '{key}' must be a list of non-empty strings")
-        lists[key] = value
+        if not isinstance(value, list):
+            raise TriggerFileError(f"{path}: '{key}' must be a list")
+        lists[key] = []
+        for item in value:
+            prompt, is_flaky = _parse_item(path, key, item)
+            lists[key].append(prompt)
+            if is_flaky:
+                flaky.add(prompt)
     if not lists["should_trigger"] and not lists["should_not_trigger"]:
         raise TriggerFileError(f"{path}: no prompts listed")
-    return Triggers(**lists)
+    return Triggers(**lists, flaky=flaky)
 
 
 def read_description(skill_dir: Path) -> str:
@@ -252,6 +276,7 @@ class PromptOutcome:
     competing: list[str] = field(default_factory=list)
     error: str = ""
     cost_usd: float = 0.0
+    flaky: bool = False  # marked `flaky: true`; judged by majority vote over several runs
 
     @property
     def did_trigger(self) -> bool:
@@ -279,9 +304,9 @@ class SkillOutcome:
 
 
 def probe_prompt(
-    prompt: str, expect: bool, skill: str, settings: RunSettings, runs: int
+    prompt: str, expect: bool, skill: str, settings: RunSettings, runs: int, flaky: bool = False
 ) -> PromptOutcome:
-    out = PromptOutcome(prompt, expect, "tested")
+    out = PromptOutcome(prompt, expect, "tested", flaky=flaky)
     for _ in range(runs):
         res = run_headless(prompt, settings)
         out.cost_usd += res.cost_usd
@@ -305,17 +330,21 @@ def evaluate_skill(
     triggers: Triggers,
     mode: str,
     make_settings: Callable[[Path], RunSettings],
-    runs: int,
+    runs: int | None,
 ) -> SkillOutcome:
     description = read_description(skill_dir)
     if mode == "judge":
         outcome = SkillOutcome(name, description, "judged")
-        outcome.outcomes = [PromptOutcome(p, e, "judged") for p, e in triggers.cases()]
+        outcome.outcomes = [
+            PromptOutcome(p, e, "judged", flaky=p in triggers.flaky) for p, e in triggers.cases()
+        ]
         return outcome
     outcome = SkillOutcome(name, description, "tested")
     settings = make_settings(skill_dir)
     for prompt, expect in triggers.cases():
-        outcome.outcomes.append(probe_prompt(prompt, expect, name, settings, runs))
+        flaky = prompt in triggers.flaky
+        n = runs if runs is not None else (FLAKY_RUNS if flaky else 1)
+        outcome.outcomes.append(probe_prompt(prompt, expect, name, settings, n, flaky))
         if outcome.outcomes[-1].error:
             break  # an error is almost always systematic (auth, network); stop spending
     return outcome
@@ -364,9 +393,10 @@ def render_markdown(outcomes: list[SkillOutcome], skipped: list[str], notes: lis
             "|---|---|---|---|---|",
         ]
         for i, o in enumerate(skill.outcomes, 1):
+            label = _cell(o.prompt) + (" _(flaky)_" if o.flaky else "")
             if o.error:
                 out.append(
-                    f"| {i} | {_cell(o.prompt)} | {'yes' if o.expect_trigger else 'no'} | - | "
+                    f"| {i} | {label} | {'yes' if o.expect_trigger else 'no'} | - | "
                     f"error: {_cell(o.error)} |"
                 )
                 continue
@@ -376,10 +406,16 @@ def render_markdown(outcomes: list[SkillOutcome], skipped: list[str], notes: lis
                 else ""
             )
             out.append(
-                f"| {i} | {_cell(o.prompt)} | {'yes' if o.expect_trigger else 'no'} | "
+                f"| {i} | {label} | {'yes' if o.expect_trigger else 'no'} | "
                 f"{o.triggered}/{o.runs} | {o.status}{extra} |"
             )
         out.append("")
+        if any(o.flaky for o in skill.outcomes):
+            out += [
+                f"_(flaky)_ prompts are judged by majority vote over {FLAKY_RUNS} runs "
+                "(unless --runs was given); the Triggered column shows the count.",
+                "",
+            ]
         if misses:
             out += [
                 "**Misses.** Propose a better description to the user as a diff and wait for "
@@ -417,6 +453,7 @@ def to_json(outcomes: list[SkillOutcome], skipped: list[str], notes: list[str]) 
                             "status": o.status,
                             "triggered": o.triggered,
                             "runs": o.runs,
+                            "flaky": o.flaky,
                             "competing": o.competing,
                             "error": o.error,
                         }
@@ -451,7 +488,13 @@ def build_parser() -> argparse.ArgumentParser:
         default="auto",
         help="auto: headless if claude works, else judge; headless: require it; judge: never run",
     )
-    parser.add_argument("--runs", type=int, default=1, help="runs per prompt (default 1)")
+    parser.add_argument(
+        "--runs",
+        type=int,
+        default=None,
+        help=f"runs per prompt, majority vote (default: 1, or {FLAKY_RUNS} for a prompt marked "
+        "flaky: true in triggers.yaml)",
+    )
     parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT, help="seconds per run")
     parser.add_argument(
         "--max-budget-usd",
@@ -470,7 +513,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    if args.runs < 1:
+    if args.runs is not None and args.runs < 1:
         parser.error("--runs must be at least 1")
     root = args.root.resolve() if args.root else find_root(Path.cwd())
     if root is None or not (root / "skills").is_dir():

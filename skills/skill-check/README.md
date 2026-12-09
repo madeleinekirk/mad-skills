@@ -44,6 +44,7 @@ python3 skills/skill-check/scripts/lint_skills.py --no-exec          # never run
 python3 skills/skill-check/scripts/check_triggers.py                 # tested if claude works
 python3 skills/skill-check/scripts/check_triggers.py --mode judge    # never calls claude
 python3 skills/skill-check/scripts/check_triggers.py --skill foo --runs 3 --max-budget-usd 0.25
+# --runs N repeats every prompt; without it, prompts run once and `flaky: true` prompts 3 times
 ```
 
 `lint_skills.py` exits 1 if any check is an error (warnings and info do not fail), so it
@@ -63,6 +64,16 @@ should_trigger:
   - "check my skills"
 should_not_trigger:
   - "write a Python function that parses YAML"
+```
+
+A prompt that triggers only some of the time can be marked flaky. It then runs 3 times by
+default and counts as a trigger if more than half of the runs invoke the skill (majority
+vote). Other prompts run once. An explicit `--runs N` applies to every prompt.
+
+```yaml
+should_trigger:
+  - prompt: "I'm about to commit, make sure no API keys are left in"
+    flaky: true
 ```
 
 With `claude` installed and logged in, each prompt is run headless and labelled **tested**.
