@@ -36,6 +36,10 @@ Test files for each skill live in `tests/triggers.yaml` (keys `should_trigger` a
 
 ## Gotchas
 
+- The scripts need Python 3.11+ and PyYAML. If `python3 --version` is older, or a script
+  fails with `ImportError: cannot import name 'UTC'` or `No module named 'yaml'`, run it
+  with the repo's virtual environment instead: `.venv/bin/python <script>`. The setup
+  steps are in the repo README under "Setup".
 - Run from the repo root. The scripts look for `skills/` upward from the current directory
   and fall back to the repo this skill lives in. The report header names the root used.
 - The lint executes each script with `--help` (10-second timeout). Pass `--no-exec` when
