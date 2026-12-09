@@ -8,6 +8,21 @@ with a `SKILL.md`, optional scripts and references, and works as a Claude Code p
 |---|---|
 | [`skill-check`](skills/skill-check/SKILL.md) | Lints every `skills/*/SKILL.md` against the Agent Skills rules and repo conventions, and tests whether sample prompts would trigger each skill. |
 
+## Setup
+
+The scripts need Python 3.11 or newer and PyYAML. If your default `python3` is older, or
+PyYAML is not installed, create a virtual environment in the repo (`.venv/` is git-ignored):
+
+```bash
+python3 --version                                   # if older than 3.11, name a newer one below
+python3.12 -m venv .venv                            # any Python 3.11+ (plain python3 if it is new enough)
+.venv/bin/python -m pip install pyyaml pytest ruff  # Windows: .venv\Scripts\python
+.venv/bin/python skills/skill-check/scripts/lint_skills.py
+```
+
+Use `.venv/bin/python` in place of `python3` for any command in this README. You do not need
+to activate the environment. Claude does the same when the default `python3` is too old.
+
 ## Install
 
 ### As a Claude Code plugin
