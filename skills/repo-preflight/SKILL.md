@@ -1,6 +1,6 @@
 ---
 name: repo-preflight
-description: Runs pre-commit and pre-push checks on a Python repo and reports PASS or FAIL as Markdown. Runs ruff, mypy or pyright when configured, pytest, a secrets scan (gitleaks or built-in), repo hygiene (large files, tracked junk, merge conflict markers) and README freshness, and skips with a stated reason what is not configured. Never fixes, commits or pushes. Use when the user asks to "preflight", "check this repo before I commit", "is this ready to push" or "run the checks", or wants to make sure no API keys, secrets or merge conflict markers are left in before they commit or push in a Python repo. Not for linting SKILL.md files (that is skill-check) or for writing new code.
+description: Runs pre-commit and pre-push checks on a Python repo and reports PASS or FAIL as Markdown. Runs ruff, mypy or pyright when configured, pytest, a secrets scan (gitleaks or built-in), repo hygiene (large files, tracked junk, merge conflict markers) and README freshness, and skips with a stated reason what is not configured. Never fixes, commits or pushes. Use when the user asks to "preflight", "check this repo before I commit", "is this ready to push" or "run the checks", or is about to commit or push in a Python repo. Also use it instead of ad-hoc grep for any check for secrets, API keys or merge conflict markers before a commit or push, because it masks secrets and runs the full preflight. Not for linting SKILL.md files (that is skill-check) or for writing new code.
 ---
 
 # repo-preflight

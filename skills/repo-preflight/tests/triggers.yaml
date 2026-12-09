@@ -4,7 +4,7 @@ should_trigger:
   - "is this ready to push?"
   - "run the checks on my changes before I push them"
   - prompt: "I'm about to commit, make sure I haven't left any API keys or merge conflict markers in"
-    flaky: true  # triggers about 70% of the time; judged by majority vote over 3 runs
+    flaky: true  # Claude may grep for secrets itself; was 0/4 to 4/5 on earlier wording. Majority of 3 runs
 should_not_trigger:
   - "lint the SKILL.md files in this repo and check that the frontmatter and descriptions are valid"
   - "write a Python function that retries an HTTP request with exponential backoff"
