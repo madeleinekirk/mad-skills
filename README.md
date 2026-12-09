@@ -11,7 +11,7 @@ with a `SKILL.md`, scripts and references, and installs as a Claude Code plugin.
 
 ## Demo
 
-![skill-check demo: lint passes on all skills, then fails SC001 on a skill.md rename](docs/demo.gif)
+![demo: job-tailor's provenance check rejects an invented 40% and passes an honest bullet, then skill-check fails SC001 on a skill.md rename](docs/demo.gif)
 
 To re-record it, run `vhs docs/demo.tape` from the repo root (needs [vhs](https://github.com/charmbracelet/vhs)
 and the `.venv` from Development below).
