@@ -43,6 +43,19 @@
       "skills": [
         "./skills/job-tailor"
       ]
+    },
+    {
+      "name": "site-audit",
+      "source": "./",
+      "description": "Audit a website or a folder of built HTML before publishing: broken links, accessibility basics, SEO metadata and page weight, with the exact fix for each finding. Read-only; respects robots.txt.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Madeleine Kirk"
+      },
+      "category": "testing",
+      "skills": [
+        "./skills/site-audit"
+      ]
     }
   ]
 }

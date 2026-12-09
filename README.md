@@ -1,6 +1,6 @@
 # mad-skills
 
-**Tested Claude Agent Skills: a skill linter, a pre-commit preflight, and an honest job-application tailor.**
+**Tested Claude Agent Skills: a skill linter, a pre-commit preflight, an honest job-application tailor, and a website auditor.**
 
 [![ci](https://github.com/madeleinekirk/mad-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/madeleinekirk/mad-skills/actions/workflows/ci.yml)
 [![license](https://img.shields.io/github/license/madeleinekirk/mad-skills)](https://github.com/madeleinekirk/mad-skills)
@@ -23,6 +23,7 @@ and the `.venv` from Development below).
 | [`skill-check`](skills/skill-check/SKILL.md) | Lints every `skills/*/SKILL.md` against the Agent Skills rules and repo conventions, and tests whether sample prompts would trigger each skill. | verification | "check my skills" |
 | [`repo-preflight`](skills/repo-preflight/SKILL.md) | Pre-commit and pre-push checks for a Python repo: ruff, type checking (if configured), pytest, secrets scan, repo hygiene and README freshness. Reports PASS or FAIL, never fixes or pushes. | verification | "is this ready to push?" |
 | [`job-tailor`](skills/job-tailor/SKILL.md) | Tailors a job application to one posting from your own profile: fit analysis, resume bullets, cover letter and keyword coverage, with a check that nothing is invented. Profile and outputs stay outside the repo. | workflow | "Tailor my resume bullets to this posting: ..." |
+| [`site-audit`](skills/site-audit/SKILL.md) | Audits a website or a folder of built HTML before you publish: broken links, accessibility basics, SEO metadata and page weight, with the exact fix for each finding. Read-only, respects robots.txt, never silent about what it skipped. | verification | "audit my website before I publish it" |
 
 ## Install
 
@@ -33,6 +34,7 @@ and the `.venv` from Development below).
 /plugin install skill-check@mad-skills
 /plugin install repo-preflight@mad-skills
 /plugin install job-tailor@mad-skills
+/plugin install site-audit@mad-skills
 ```
 
 ### Manually, as a personal skill
@@ -43,6 +45,7 @@ mkdir -p ~/.claude/skills
 ln -s "$PWD/mad-skills/skills/skill-check" ~/.claude/skills/skill-check
 ln -s "$PWD/mad-skills/skills/repo-preflight" ~/.claude/skills/repo-preflight
 ln -s "$PWD/mad-skills/skills/job-tailor" ~/.claude/skills/job-tailor
+ln -s "$PWD/mad-skills/skills/site-audit" ~/.claude/skills/site-audit
 ```
 
 > **Run each `ln -s` only once.** If the link already exists, a second `ln -s` follows it and
@@ -68,10 +71,17 @@ The scripts need Python 3.11+. skill-check also needs PyYAML (`pip install pyyam
   `JOB_TAILOR_OUT`), and appends a row to the tracker there. First use walks you through
   creating the profile from [`profile-template.md`](skills/job-tailor/references/profile-template.md),
   a fictional example. More in [`skills/job-tailor/README.md`](skills/job-tailor/README.md).
+- **site-audit:** crawls same-site pages (50 by default, robots.txt respected, GET and HEAD
+  only) or reads a folder of built HTML, and prints a report grouped by page with errors,
+  warnings, passes and the fix for each. External links that block crawlers (HTTP 999, 403,
+  429) are listed as unverified, not broken. Check IDs are in
+  [`checks.md`](skills/site-audit/references/checks.md). More in
+  [`skills/site-audit/README.md`](skills/site-audit/README.md).
 
 ```bash
 python3 skills/skill-check/scripts/lint_skills.py                   # all skills, exit 1 on any error
 python3 skills/repo-preflight/scripts/preflight.py --only RP005     # secrets scan only
+python3 skills/site-audit/scripts/audit.py --dir ./public --no-external   # a built site folder
 python3 skills/job-tailor/scripts/check_provenance.py \
   --profile skills/job-tailor/references/profile-template.md \
   --posting tests/fixtures/job_tailor/posting.md --dir tests/fixtures/job_tailor/good
@@ -93,7 +103,8 @@ python3 skills/job-tailor/scripts/check_provenance.py \
   words, so you still read the bullets.
 - **Tests that found a real bug.** skill-check's own test suite failed on macOS because its
   SKILL.md-exists check ignored letter case on case-insensitive filesystems; it now compares
-  the exact filename on every OS.
+  the exact filename on every OS. site-audit's tests did the same: the first run showed that
+  `--dir` mode was checking external links against the local folder instead of over HTTP.
 
 ## Development
 
