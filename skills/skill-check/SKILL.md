@@ -52,3 +52,6 @@ time: it runs 3 times and is judged by majority vote, while other prompts run on
   prompt `flaky: true` (3 runs by default), or use `--runs N` to repeat every prompt, and
   `--max-budget-usd` to cap each call. A single miss is weak evidence.
 - Never edit a skill's `description` to fix a trigger miss without the user's go-ahead.
+- A project's CLAUDE.md that names the lint command can make Claude run the script directly
+  instead of loading this skill. Trigger tests run from an empty directory for this reason:
+  inside a repo with such instructions the lint still runs, but the skill may not load.

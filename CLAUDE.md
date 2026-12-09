@@ -12,7 +12,7 @@ These apply to every change here, by hand or by Claude.
 - **Never push before all three pass**, each checked by exit code:
   1. `.venv/bin/ruff check .` and `.venv/bin/ruff format --check .`
   2. `.venv/bin/python -m pytest`
-  3. `.venv/bin/python skills/skill-check/scripts/lint_skills.py`
+  3. Run the skill-check skill on all skills and confirm it reports PASS
 
   CI runs the same checks (plus repo-preflight), and a red push stays in the PR history.
 - **Paths in a skill's SKILL.md must be inside that skill's folder** (SC010 resolves them
