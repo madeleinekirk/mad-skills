@@ -1,0 +1,17 @@
+# Example suite definition for the benchgate-eval scripts.
+# Only the fields below are read by run_eval.py. Your real BenchGate config
+# (evals/<name>.benchgate.yaml in ShipLLM) is passed to BenchGate untouched.
+suite: sample_suite
+description: Two-task demo suite used by the tests and the --mock runner.
+
+# Metrics where a LOWER score is better. A rise beyond the threshold is a regression.
+lower_is_better:
+  - hallucination_rate
+
+tasks:
+  - name: incident_summary
+    cases: 40
+    metrics: [accuracy, faithfulness, citation_f1, hallucination_rate]
+  - name: ticket_triage
+    cases: 60
+    metrics: [accuracy, macro_f1]

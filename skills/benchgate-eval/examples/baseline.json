@@ -1,0 +1,32 @@
+{
+  "lower_is_better": [
+    "hallucination_rate"
+  ],
+  "run": {
+    "runner": "mock"
+  },
+  "schema_version": 1,
+  "suite": "sample_suite",
+  "target": {
+    "model": "example-model",
+    "prompt": "incident@1.0.0"
+  },
+  "tasks": {
+    "incident_summary": {
+      "metrics": {
+        "accuracy": 85.51,
+        "citation_f1": 90.98,
+        "faithfulness": 93.17,
+        "hallucination_rate": 8.71
+      },
+      "n_cases": 40
+    },
+    "ticket_triage": {
+      "metrics": {
+        "accuracy": 89.96,
+        "macro_f1": 93.49
+      },
+      "n_cases": 60
+    }
+  }
+}

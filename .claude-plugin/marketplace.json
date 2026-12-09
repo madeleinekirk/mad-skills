@@ -1,0 +1,17 @@
+{
+  "name": "mad-skills",
+  "description": "Claude Agent Skills by madeleinekirk",
+  "owner": {
+    "name": "madeleinekirk"
+  },
+  "plugins": [
+    {
+      "name": "benchgate-eval",
+      "source": "./",
+      "description": "Run BenchGate eval suites, compare to a saved baseline, flag regressions and write a CI-ready Markdown report.",
+      "version": "0.1.0",
+      "category": "testing",
+      "skills": ["./skills/benchgate-eval"]
+    }
+  ]
+}
