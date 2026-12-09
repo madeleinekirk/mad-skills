@@ -24,6 +24,21 @@ needs_pytest = pytest.mark.skipif(
 )
 
 
+REAL_LOG = REPO_ROOT / "skills" / "repo-preflight" / "runs.log"
+
+
+@pytest.fixture(autouse=True)
+def _never_write_the_real_run_log(monkeypatch):
+    """Tests must pass --no-log or --log-file; fail loudly if one would touch the real log."""
+    real = preflight.append_run_log
+
+    def guarded(path, report):
+        assert path.resolve() != REAL_LOG.resolve(), "a test wrote to the real runs.log"
+        real(path, report)
+
+    monkeypatch.setattr(preflight, "append_run_log", guarded)
+
+
 def run(root, *ids):
     return preflight.run_checks(root, list(ids) or list(preflight.CHECKS))
 
@@ -457,7 +472,10 @@ def test_main_exit_codes_and_flags(make_repo, capsys, conflict):
     assert "Overall: **PASS**" in capsys.readouterr().out
     broken = make_repo({"n.txt": f"{conflict.start}\na\n{conflict.mid}\nb\n{conflict.end}\n"})
     assert preflight.main(["--root", str(broken), "--only", "rp008", "--no-log"]) == 1
-    assert preflight.main(["--root", str(broken), "--skip", "RP008", "--only", "RP008"]) == 0
+    assert (
+        preflight.main(["--root", str(broken), "--skip", "RP008", "--only", "RP008", "--no-log"])
+        == 0
+    )
     capsys.readouterr()
     assert preflight.main(["--root", str(broken), "--only", "RP008", "--json", "--no-log"]) == 1
     assert json.loads(capsys.readouterr().out)["result"] == "FAIL"
