@@ -9,24 +9,12 @@ A collection of [Claude Agent Skills](https://code.claude.com/docs/en/skills) by
 [madeleinekirk](https://github.com/madeleinekirk). Each skill is a folder under `skills/`
 with a `SKILL.md`, scripts and references, and installs as a Claude Code plugin.
 
-<!--
-Demo GIF placeholder. To add one, record it and save it as docs/demo.gif, then replace the
-"Demo coming soon" line below with:  ![demo](docs/demo.gif)
+## Demo
 
-With vhs (https://github.com/charmbracelet/vhs): write docs/demo.tape, for example
-    Output docs/demo.gif
-    Set Width 1200
-    Set Height 600
-    Type ".venv/bin/python skills/skill-check/scripts/lint_skills.py"
-    Enter
-    Sleep 5s
-and run `vhs docs/demo.tape`.
+![skill-check demo: lint passes on all skills, then fails SC001 on a skill.md rename](docs/demo.gif)
 
-With asciinema: `asciinema rec demo.cast`, run the command, exit, then convert the cast to a GIF
-with agg (`agg demo.cast docs/demo.gif`).
-Keep it short (under 15 seconds) and never record a real profile or a real job posting.
--->
-*Demo coming soon.*
+To re-record it, run `vhs docs/demo.tape` from the repo root (needs [vhs](https://github.com/charmbracelet/vhs)
+and the `.venv` from Development below).
 
 ## Skills
 
