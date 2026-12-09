@@ -1,8 +1,8 @@
 should_trigger:
   - "audit my website before I publish it"
   - "check https://example.com for broken links"
-  - "can you review this page for accessibility and SEO problems before it goes live?"
-  - "find broken links and images in the static site in ./public"
+  - "can you review https://example.com/pricing for accessibility and SEO problems before it goes live?"
+  - "audit the built site in ./public for broken links and images before I deploy it"
   - "run an accessibility and SEO check on my portfolio site"
 should_not_trigger:
   - "check this repo before I commit"  # repo-preflight
