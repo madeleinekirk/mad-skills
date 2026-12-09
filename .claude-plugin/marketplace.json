@@ -30,6 +30,19 @@
       "skills": [
         "./skills/repo-preflight"
       ]
+    },
+    {
+      "name": "job-tailor",
+      "source": "./",
+      "description": "Tailor a job application to one posting from your own profile: fit analysis, resume bullets, cover letter and keyword coverage, with a provenance check that nothing is invented.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Madeleine Kirk"
+      },
+      "category": "productivity",
+      "skills": [
+        "./skills/job-tailor"
+      ]
     }
   ]
 }
