@@ -1,29 +1,40 @@
 # mad-skills
 
+**Tested Claude Agent Skills: a skill linter, a pre-commit preflight, and an honest job-application tailor.**
+
+[![ci](https://github.com/madeleinekirk/mad-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/madeleinekirk/mad-skills/actions/workflows/ci.yml)
+[![license](https://img.shields.io/github/license/madeleinekirk/mad-skills)](https://github.com/madeleinekirk/mad-skills)
+
 A collection of [Claude Agent Skills](https://code.claude.com/docs/en/skills) by
 [madeleinekirk](https://github.com/madeleinekirk). Each skill is a folder under `skills/`
-with a `SKILL.md`, optional scripts and references, and works as a Claude Code plugin.
+with a `SKILL.md`, scripts and references, and installs as a Claude Code plugin.
 
-| Skill | What it does |
-|---|---|
-| [`skill-check`](skills/skill-check/SKILL.md) | Lints every `skills/*/SKILL.md` against the Agent Skills rules and repo conventions, and tests whether sample prompts would trigger each skill. |
-| [`repo-preflight`](skills/repo-preflight/SKILL.md) | Pre-commit and pre-push checks for a Python repo: ruff, type checking, pytest, secrets scan, repo hygiene and README freshness. Reports PASS or FAIL, never fixes or pushes. |
-| [`job-tailor`](skills/job-tailor/SKILL.md) | Tailors a job application to one posting from your own profile: fit analysis, resume bullets, cover letter and keyword coverage, with a check that nothing is invented. Profile and outputs stay outside the repo. |
+<!--
+Demo GIF placeholder. To add one, record it and save it as docs/demo.gif, then replace the
+"Demo coming soon" line below with:  ![demo](docs/demo.gif)
 
-## Setup
+With vhs (https://github.com/charmbracelet/vhs): write docs/demo.tape, for example
+    Output docs/demo.gif
+    Set Width 1200
+    Set Height 600
+    Type ".venv/bin/python skills/skill-check/scripts/lint_skills.py"
+    Enter
+    Sleep 5s
+and run `vhs docs/demo.tape`.
 
-The scripts need Python 3.11 or newer and PyYAML. If your default `python3` is older, or
-PyYAML is not installed, create a virtual environment in the repo (`.venv/` is git-ignored):
+With asciinema: `asciinema rec demo.cast`, run the command, exit, then convert the cast to a GIF
+with agg (`agg demo.cast docs/demo.gif`).
+Keep it short (under 15 seconds) and never record a real profile or a real job posting.
+-->
+*Demo coming soon.*
 
-```bash
-python3 --version                                   # if older than 3.11, name a newer one below
-python3.12 -m venv .venv                            # any Python 3.11+ (plain python3 if it is new enough)
-.venv/bin/python -m pip install pyyaml pytest ruff  # Windows: .venv\Scripts\python
-.venv/bin/python skills/skill-check/scripts/lint_skills.py
-```
+## Skills
 
-Use `.venv/bin/python` in place of `python3` for any command in this README. You do not need
-to activate the environment. Claude does the same when the default `python3` is too old.
+| Skill | What it does | Type | Example prompt |
+|---|---|---|---|
+| [`skill-check`](skills/skill-check/SKILL.md) | Lints every `skills/*/SKILL.md` against the Agent Skills rules and repo conventions, and tests whether sample prompts would trigger each skill. | verification | "check my skills" |
+| [`repo-preflight`](skills/repo-preflight/SKILL.md) | Pre-commit and pre-push checks for a Python repo: ruff, type checking (if configured), pytest, secrets scan, repo hygiene and README freshness. Reports PASS or FAIL, never fixes or pushes. | verification | "is this ready to push?" |
+| [`job-tailor`](skills/job-tailor/SKILL.md) | Tailors a job application to one posting from your own profile: fit analysis, resume bullets, cover letter and keyword coverage, with a check that nothing is invented. Profile and outputs stay outside the repo. | workflow | "Tailor my resume bullets to this posting: ..." |
 
 ## Install
 
@@ -46,73 +57,67 @@ ln -s "$PWD/mad-skills/skills/repo-preflight" ~/.claude/skills/repo-preflight
 ln -s "$PWD/mad-skills/skills/job-tailor" ~/.claude/skills/job-tailor
 ```
 
-skill-check's scripts need Python 3.11+ and PyYAML (`pip install pyyaml`). repo-preflight
-needs Python 3.11+ only, and so does job-tailor.
+> **Run each `ln -s` only once.** If the link already exists, a second `ln -s` follows it and
+> creates a new link *inside* the skill folder in your clone, so the skill ends up containing
+> a link to itself. To re-link safely use `ln -sfn` (same arguments), which replaces the
+> existing link.
 
-## Skills
+The scripts need Python 3.11+. skill-check also needs PyYAML (`pip install pyyaml`).
 
-### skill-check
+## What each skill does
 
-Ask Claude to "check my skills", "lint this skill", "validate SKILL.md" or "test skill
-triggers", or run it before you commit changes under `skills/`. It checks frontmatter, the
-description, body length, referenced files, a Gotchas section, scripts, and that each skill
-is listed in `marketplace.json` and in the table above. Every check has an ID explained in
-[`references/rules.md`](skills/skill-check/references/rules.md).
-
-```bash
-python3 skills/skill-check/scripts/lint_skills.py                  # all skills, exit 1 on any error
-python3 skills/skill-check/scripts/lint_skills.py --skill skill-check --max-lines 300 --json
-python3 skills/skill-check/scripts/check_triggers.py --mode judge  # or leave --mode auto
-```
-
-CI runs the lint, so a broken skill fails the build. More in
-[`skills/skill-check/README.md`](skills/skill-check/README.md).
-
-### repo-preflight
-
-Ask Claude to "preflight this repo", "check this repo before I commit" or "is this ready to
-push?", or run it yourself in any Python repo. It runs ruff, a type checker (only if
-configured), pytest, a secrets scan, repo hygiene checks and README freshness, skips with a
-stated reason whatever is not configured, and prints an overall PASS or FAIL. It never fixes,
-commits or pushes. Every check has an ID explained in
-[`references/checks.md`](skills/repo-preflight/references/checks.md).
+- **skill-check:** checks frontmatter, the description, body length, referenced files, a
+  Gotchas section, scripts, and that each skill is in `marketplace.json` and the table above.
+  Every check has an ID explained in [`rules.md`](skills/skill-check/references/rules.md).
+  More in [`skills/skill-check/README.md`](skills/skill-check/README.md).
+- **repo-preflight:** runs the checks configured in the repo, says which it skipped and why,
+  and prints an overall PASS or FAIL. Check IDs are in
+  [`checks.md`](skills/repo-preflight/references/checks.md). More in
+  [`skills/repo-preflight/README.md`](skills/repo-preflight/README.md).
+- **job-tailor:** reads your profile from outside the repo (`~/.config/job-tailor/profile.md`,
+  or the path in `JOB_TAILOR_PROFILE`), writes a fit analysis, resume bullets, a cover letter
+  and a keyword report to `~/Documents/job-applications/<company>-<role>/` (or under
+  `JOB_TAILOR_OUT`), and appends a row to the tracker there. First use walks you through
+  creating the profile from [`profile-template.md`](skills/job-tailor/references/profile-template.md),
+  a fictional example. More in [`skills/job-tailor/README.md`](skills/job-tailor/README.md).
 
 ```bash
-python3 skills/repo-preflight/scripts/preflight.py                  # exit 1 on any error
-python3 skills/repo-preflight/scripts/preflight.py --only RP005 --json
-python3 skills/repo-preflight/scripts/scan_secrets.py --staged      # secrets only
-```
-
-CI runs it on this repo too. More in
-[`skills/repo-preflight/README.md`](skills/repo-preflight/README.md).
-
-### job-tailor
-
-Paste or link a job posting and ask Claude to "tailor my resume", "write a cover letter",
-"check if I'm a fit" or "prep my application". It reads your profile from outside the repo
-(`~/.config/job-tailor/profile.md`, or the path in `JOB_TAILOR_PROFILE`, created with you on
-first use from [`profile-template.md`](skills/job-tailor/references/profile-template.md)),
-writes a fit analysis, resume bullets, a cover letter and a keyword report to
-`~/Documents/job-applications/<company>-<role>/` (or under `JOB_TAILOR_OUT`), and appends a row
-to the tracker there. It never invents experience: the provenance check fails if a number,
-date, employer or school is not in your profile.
-
-```bash
+python3 skills/skill-check/scripts/lint_skills.py                   # all skills, exit 1 on any error
+python3 skills/repo-preflight/scripts/preflight.py --only RP005     # secrets scan only
 python3 skills/job-tailor/scripts/check_provenance.py \
   --profile skills/job-tailor/references/profile-template.md \
   --posting tests/fixtures/job_tailor/posting.md --dir tests/fixtures/job_tailor/good
-python3 skills/job-tailor/scripts/keyword_coverage.py --help
 ```
 
-More in [`skills/job-tailor/README.md`](skills/job-tailor/README.md).
+## How these skills are tested
+
+- **CI** runs on every push and pull request, on Python 3.11 and 3.12: ruff check and format,
+  pytest, the skill-check lint of every skill, and repo-preflight on this repo.
+- **skill-check lints every skill** in `skills/` and fails the build on any error, including a
+  skill missing from `marketplace.json` or from the table above.
+- **Headless trigger tests.** Each skill has a triggers file in its own tests folder: prompts that should and
+  should not load it. skill-check runs them through `claude -p`; a prompt marked `flaky` runs 3
+  times and is judged by majority vote (`--runs N` applies that to every prompt). They cost API
+  money and are not deterministic, so they run locally, not in CI.
+- **Provenance checks in job-tailor.** `check_provenance.py` fails if a number, date, employer
+  or school in the resume bullets or cover letter is not in your profile, and reports names
+  that come only from the posting. It is a token check: it cannot verify claims written in
+  words, so you still read the bullets.
+- **Tests that found a real bug.** skill-check's own test suite failed on macOS because its
+  SKILL.md-exists check ignored letter case on case-insensitive filesystems; it now compares
+  the exact filename on every OS.
 
 ## Development
 
+Create a virtual environment in the repo (`.venv/` is git-ignored) and use it for every command:
+
 ```bash
-pip install pyyaml pytest ruff
-ruff check . && ruff format --check .
-pytest
-python skills/skill-check/scripts/lint_skills.py
-python skills/repo-preflight/scripts/preflight.py
-claude plugin validate .
+python3.12 -m venv .venv                            # any Python 3.11+
+.venv/bin/python -m pip install pyyaml pytest ruff  # Windows: .venv\Scripts\python
+.venv/bin/ruff check . && .venv/bin/ruff format --check .
+.venv/bin/python -m pytest
+.venv/bin/python skills/skill-check/scripts/lint_skills.py
+.venv/bin/python skills/repo-preflight/scripts/preflight.py
 ```
+
+Contributor rules are in [`CLAUDE.md`](CLAUDE.md).
