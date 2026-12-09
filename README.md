@@ -7,6 +7,7 @@ with a `SKILL.md`, optional scripts and references, and works as a Claude Code p
 | Skill | What it does |
 |---|---|
 | [`skill-check`](skills/skill-check/SKILL.md) | Lints every `skills/*/SKILL.md` against the Agent Skills rules and repo conventions, and tests whether sample prompts would trigger each skill. |
+| [`repo-preflight`](skills/repo-preflight/SKILL.md) | Pre-commit and pre-push checks for a Python repo: ruff, type checking, pytest, secrets scan, repo hygiene and README freshness. Reports PASS or FAIL, never fixes or pushes. |
 
 ## Setup
 
@@ -30,6 +31,7 @@ to activate the environment. Claude does the same when the default `python3` is 
 ```text
 /plugin marketplace add madeleinekirk/mad-skills
 /plugin install skill-check@mad-skills
+/plugin install repo-preflight@mad-skills
 ```
 
 ### Manually, as a personal skill
@@ -38,9 +40,11 @@ to activate the environment. Claude does the same when the default `python3` is 
 git clone https://github.com/madeleinekirk/mad-skills.git
 mkdir -p ~/.claude/skills
 ln -s "$PWD/mad-skills/skills/skill-check" ~/.claude/skills/skill-check
+ln -s "$PWD/mad-skills/skills/repo-preflight" ~/.claude/skills/repo-preflight
 ```
 
-The skill's scripts need Python 3.11+ and PyYAML (`pip install pyyaml`).
+skill-check's scripts need Python 3.11+ and PyYAML (`pip install pyyaml`). repo-preflight
+needs Python 3.11+ only.
 
 ## Skills
 
@@ -61,6 +65,24 @@ python3 skills/skill-check/scripts/check_triggers.py --mode judge  # or leave --
 CI runs the lint, so a broken skill fails the build. More in
 [`skills/skill-check/README.md`](skills/skill-check/README.md).
 
+### repo-preflight
+
+Ask Claude to "preflight this repo", "check this repo before I commit" or "is this ready to
+push?", or run it yourself in any Python repo. It runs ruff, a type checker (only if
+configured), pytest, a secrets scan, repo hygiene checks and README freshness, skips with a
+stated reason whatever is not configured, and prints an overall PASS or FAIL. It never fixes,
+commits or pushes. Every check has an ID explained in
+[`references/checks.md`](skills/repo-preflight/references/checks.md).
+
+```bash
+python3 skills/repo-preflight/scripts/preflight.py                  # exit 1 on any error
+python3 skills/repo-preflight/scripts/preflight.py --only RP005 --json
+python3 skills/repo-preflight/scripts/scan_secrets.py --staged      # secrets only
+```
+
+CI runs it on this repo too. More in
+[`skills/repo-preflight/README.md`](skills/repo-preflight/README.md).
+
 ## Development
 
 ```bash
@@ -68,5 +90,6 @@ pip install pyyaml pytest ruff
 ruff check . && ruff format --check .
 pytest
 python skills/skill-check/scripts/lint_skills.py
+python skills/repo-preflight/scripts/preflight.py
 claude plugin validate .
 ```

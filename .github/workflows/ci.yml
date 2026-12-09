@@ -12,6 +12,8 @@ jobs:
         python-version: ["3.11", "3.12"]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # repo-preflight diffs against the base branch
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
@@ -25,3 +27,5 @@ jobs:
         run: pytest
       - name: Lint skills
         run: python skills/skill-check/scripts/lint_skills.py
+      - name: Repo preflight
+        run: python skills/repo-preflight/scripts/preflight.py --no-log --skip RP001,RP002,RP004

@@ -17,6 +17,19 @@
       "skills": [
         "./skills/skill-check"
       ]
+    },
+    {
+      "name": "repo-preflight",
+      "source": "./",
+      "description": "Pre-commit and pre-push checks for a Python repo: ruff, mypy or pyright, pytest, secrets scan, repo hygiene and README freshness. Reports PASS or FAIL and never fixes, commits or pushes.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Madeleine Kirk"
+      },
+      "category": "testing",
+      "skills": [
+        "./skills/repo-preflight"
+      ]
     }
   ]
 }
