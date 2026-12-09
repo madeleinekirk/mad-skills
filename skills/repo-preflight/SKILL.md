@@ -50,4 +50,4 @@ Trigger prompts for this skill are in `tests/triggers.yaml` and run with skill-c
   file list.
 - When you edit the tests, call `preflight.main()` with `--no-log` (or `--log-file <tmp>`).
   Without it the test appends to the real `runs.log`. An autouse guard in
-  `tests/test_preflight.py` fails any test that does.
+  the repo's test suite fails any test that does.
