@@ -765,8 +765,11 @@ def check_skill(
     name = skill_dir.name
     result = SkillResult(name=name)
     skill_md = skill_dir / "SKILL.md"
-    if not skill_md.is_file():
-        near = [p.name for p in skill_dir.iterdir() if p.name.lower() == "skill.md"]
+    # List the directory instead of calling skill_md.is_file(): on case-insensitive
+    # filesystems (macOS APFS and Windows default) is_file() is True for "skill.md" too.
+    entries = [p.name for p in skill_dir.iterdir()]
+    if "SKILL.md" not in entries or not skill_md.is_file():
+        near = [n for n in entries if n.lower() == "skill.md"]
         hint = f"Rename '{near[0]}' to SKILL.md (exact case)." if near else "Create SKILL.md."
         result.add("SC001", ERROR, "SKILL.md not found", hint)
         result.skipped.update(c for c in CHECKS if c != "SC001")
