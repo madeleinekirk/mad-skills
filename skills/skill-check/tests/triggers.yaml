@@ -1,0 +1,10 @@
+should_trigger:
+  - "check my skills"
+  - "lint this skill before I commit it"
+  - "validate the SKILL.md files in this repo"
+  - "can you test whether the triggers for my skills still work?"
+  - "I changed something under skills/, make sure it's all valid before I push"
+should_not_trigger:
+  - "write a Python function that parses a YAML file"
+  - "run the eval suite and compare it to the baseline"
+  - "explain how to write a good README for my project"
