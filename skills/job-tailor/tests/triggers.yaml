@@ -1,0 +1,10 @@
+should_trigger:
+  - "Here's a job posting for a Data Analyst at Harbor Health: 'We need 3+ years of SQL, dashboards in Tableau, and clear written communication.' Can you tailor my resume for it?"
+  - "Write me a cover letter for this role: https://jobs.example.com/openings/48213"
+  - "Am I a good fit for this senior product manager job? The posting is below. 'Own the roadmap for our payments product, partner with engineering, 5+ years of PM experience.'"
+  - "I want to apply to the job described in jd.txt. Can you prep my application?"
+  - "Tailor my resume bullets to this posting: We are hiring a Support Engineer to triage customer tickets, write runbooks and join an on-call rotation."
+should_not_trigger:
+  - "How should I format the experience section of my resume? I'm a nurse with 10 years of experience."
+  - "Write a reference letter for my colleague Sam, who is applying for a job at Initech."
+  - "is this ready to push?"

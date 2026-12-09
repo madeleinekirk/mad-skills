@@ -8,6 +8,7 @@ with a `SKILL.md`, optional scripts and references, and works as a Claude Code p
 |---|---|
 | [`skill-check`](skills/skill-check/SKILL.md) | Lints every `skills/*/SKILL.md` against the Agent Skills rules and repo conventions, and tests whether sample prompts would trigger each skill. |
 | [`repo-preflight`](skills/repo-preflight/SKILL.md) | Pre-commit and pre-push checks for a Python repo: ruff, type checking, pytest, secrets scan, repo hygiene and README freshness. Reports PASS or FAIL, never fixes or pushes. |
+| [`job-tailor`](skills/job-tailor/SKILL.md) | Tailors a job application to one posting from your own profile: fit analysis, resume bullets, cover letter and keyword coverage, with a check that nothing is invented. Profile and outputs stay outside the repo. |
 
 ## Setup
 
@@ -32,6 +33,7 @@ to activate the environment. Claude does the same when the default `python3` is 
 /plugin marketplace add madeleinekirk/mad-skills
 /plugin install skill-check@mad-skills
 /plugin install repo-preflight@mad-skills
+/plugin install job-tailor@mad-skills
 ```
 
 ### Manually, as a personal skill
@@ -41,10 +43,11 @@ git clone https://github.com/madeleinekirk/mad-skills.git
 mkdir -p ~/.claude/skills
 ln -s "$PWD/mad-skills/skills/skill-check" ~/.claude/skills/skill-check
 ln -s "$PWD/mad-skills/skills/repo-preflight" ~/.claude/skills/repo-preflight
+ln -s "$PWD/mad-skills/skills/job-tailor" ~/.claude/skills/job-tailor
 ```
 
 skill-check's scripts need Python 3.11+ and PyYAML (`pip install pyyaml`). repo-preflight
-needs Python 3.11+ only.
+needs Python 3.11+ only, and so does job-tailor.
 
 ## Skills
 
@@ -82,6 +85,26 @@ python3 skills/repo-preflight/scripts/scan_secrets.py --staged      # secrets on
 
 CI runs it on this repo too. More in
 [`skills/repo-preflight/README.md`](skills/repo-preflight/README.md).
+
+### job-tailor
+
+Paste or link a job posting and ask Claude to "tailor my resume", "write a cover letter",
+"check if I'm a fit" or "prep my application". It reads your profile from outside the repo
+(`~/.config/job-tailor/profile.md`, or the path in `JOB_TAILOR_PROFILE`, created with you on
+first use from [`profile-template.md`](skills/job-tailor/references/profile-template.md)),
+writes a fit analysis, resume bullets, a cover letter and a keyword report to
+`~/Documents/job-applications/<company>-<role>/` (or under `JOB_TAILOR_OUT`), and appends a row
+to the tracker there. It never invents experience: the provenance check fails if a number,
+date, employer or school is not in your profile.
+
+```bash
+python3 skills/job-tailor/scripts/check_provenance.py \
+  --profile skills/job-tailor/references/profile-template.md \
+  --posting tests/fixtures/job_tailor/posting.md --dir tests/fixtures/job_tailor/good
+python3 skills/job-tailor/scripts/keyword_coverage.py --help
+```
+
+More in [`skills/job-tailor/README.md`](skills/job-tailor/README.md).
 
 ## Development
 
