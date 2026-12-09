@@ -189,8 +189,11 @@ should_not_trigger:
 - A should-trigger prompt that does not trigger, or a should-not prompt that does, is a
   **miss**. Misses lead to a proposed new description, shown as a diff and never applied
   without the user's approval.
-- Limits: a single run is noisy (use `--runs 3`); only this one skill is loaded, so a
-  should-not prompt that would be stolen by another installed skill is not tested.
+- Limits: a single run is noisy (use `--runs 3`); only this repo skill is added, but
+  skills already installed in your Claude Code (personal, project and plugin skills) still
+  load and can win a prompt. That is realistic, but results depend on your setup, and
+  another installed skill taking a should-trigger prompt shows up as a miss with
+  "instead: <skill>".
 
 ## Run log
 

@@ -65,8 +65,10 @@ should_not_trigger:
   - "write a Python function that parses YAML"
 ```
 
-With `claude` installed and logged in, each prompt is run headless with only that skill
-loaded and labelled **tested**. Otherwise the script prints the prompts and the description
+With `claude` installed and logged in, each prompt is run headless and labelled **tested**.
+The skill is added through a temporary plugin, so the other skills in this repo are not
+loaded, but skills you already have installed still are and can compete for the prompt.
+Otherwise the script prints the prompts and the description
 for Claude to judge and the results are labelled **judged**. Headless runs cost API money
 (default cap $0.50 per run) and are not deterministic.
 

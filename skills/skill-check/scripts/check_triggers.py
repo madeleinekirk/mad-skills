@@ -184,7 +184,8 @@ class RunSettings:
 
 
 def make_wrapper(skill_dir: Path, parent: Path) -> Path:
-    """A throwaway plugin that contains only this skill, so other repo skills do not compete."""
+    """A throwaway plugin with only this skill. Other repo skills are left out; skills that are
+    already installed in Claude Code still load and can compete."""
     wrapper = parent / f"wrap-{skill_dir.name}"
     (wrapper / ".claude-plugin").mkdir(parents=True)
     (wrapper / "skills").mkdir()
