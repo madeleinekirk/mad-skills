@@ -1,0 +1,22 @@
+{
+  "name": "mad-skills",
+  "description": "Claude Agent Skills by madeleinekirk",
+  "owner": {
+    "name": "Madeleine Kirk"
+  },
+  "plugins": [
+    {
+      "name": "skill-check",
+      "source": "./",
+      "description": "Lint every skills/*/SKILL.md against the Agent Skills rules and test whether sample prompts trigger each skill.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Madeleine Kirk"
+      },
+      "category": "testing",
+      "skills": [
+        "./skills/skill-check"
+      ]
+    }
+  ]
+}
