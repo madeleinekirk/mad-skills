@@ -42,6 +42,11 @@ time: it runs 3 times and is judged by majority vote, while other prompts run on
   fails with `ImportError: cannot import name 'UTC'` or `No module named 'yaml'`, run it
   with the repo's virtual environment instead: `.venv/bin/python <script>`. The setup
   steps are in the repo README under "Setup".
+- macOS (APFS) and Windows are case-insensitive by default, so `skill.md` and `SKILL.md`
+  look like the same file to `exists()` or `is_file()`. SC001 therefore lists the directory
+  and compares the exact name, so a wrongly cased file fails the same way on every OS. Do
+  the same in any new check that depends on a filename's case, and do not trust a green
+  local run for that kind of check until CI (Linux) agrees.
 - Run from the repo root. The scripts look for `skills/` upward from the current directory
   and fall back to the repo this skill lives in. The report header names the root used.
 - The lint executes each script with `--help` (10-second timeout). Pass `--no-exec` when
